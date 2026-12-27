@@ -1,8 +1,9 @@
 // 공유 링크 안내 페이지(/g/ /r/ /u/)의 "앱에서 열기" 버튼을 준비한다.
 // 카카오톡 인앱 브라우저처럼 OS 에 링크를 넘기지 않는 앱에서는 앱이 깔려 있어도 이 페이지가 뜬다.
 (function () {
-  // 출시 전이라 소개 페이지로 보낸다. 출시 후 Play 스토어 주소로 바꾼다.
-  var ANDROID_FALLBACK_URL = "https://placelog.kr/";
+  // 앱이 없을 때 보내는 스토어 설치 화면.
+  var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.plog.plog_app";
+  var APP_STORE_URL = "https://apps.apple.com/kr/app/id6821527496";
   var NUMBER = /^[0-9]+$/;
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,16 +31,20 @@
 
   if (/Android/i.test(navigator.userAgent)) {
     button.href = "intent://" + path + "#Intent;scheme=plog;package=com.plog.plog_app;" +
-      "S.browser_fallback_url=" + encodeURIComponent(ANDROID_FALLBACK_URL) + ";end";
+      "S.browser_fallback_url=" + encodeURIComponent(PLAY_STORE_URL) + ";end";
     return;
   }
 
-  // iOS 는 앱이 없어도 아무 반응이 없으므로, 앱으로 넘어가지 않았을 때 안내를 보인다.
+  // iOS 는 앱이 없어도 알려 주지 않으므로, 앱으로 넘어가지 않았으면 안내를 보이고 App Store 로 보낸다.
   button.href = "plog://" + path;
   var timer;
   button.addEventListener("click", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { notice.hidden = false; }, 1500);
+    timer = setTimeout(function () {
+      if (document.hidden) return;
+      notice.hidden = false;
+      location.href = APP_STORE_URL;
+    }, 1500);
   });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) clearTimeout(timer);
